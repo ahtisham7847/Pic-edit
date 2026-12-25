@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Application Notes Editor</title>
+  <title>Direct Note Text Editor</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -14,131 +14,110 @@
       --border: #334155;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding: 20px;
-    }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
     .app {
-      max-width: 1100px;
+      max-width: 1160px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 20px;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
     }
-    @media (max-width: 850px) {
-      .app { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 860px) { .app { grid-template-columns: 1fr; } }
     .panel {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px;
     }
-    h2 { margin: 0 0 14px; font-size: 18px; }
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin: 10px 0 4px;
-    }
-    input, textarea, select, button {
+    h2 { margin: 0 0 10px; font-size: 17px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 9px 0 4px; }
+    input, select, button {
       width: 100%;
-      padding: 9px 10px;
+      padding: 8px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: #0b1220;
       color: var(--text);
-      font-size: 14px;
+      font-size: 13px;
     }
-    textarea { min-height: 110px; resize: vertical; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-    button {
-      cursor: pointer;
-      background: var(--accent);
-      color: #06202e;
-      font-weight: 700;
-      border: none;
-    }
-    button.secondary {
-      background: #334155;
-      color: var(--text);
-    }
-    .preview-wrap {
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    button { cursor: pointer; background: var(--accent); color: #06202e; font-weight: 700; border: none; }
+    button.sec { background: #334155; color: var(--text); }
+    button.active { outline: 2px solid #facc15; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+    .stage {
       display: flex;
       justify-content: center;
       align-items: flex-start;
       background: #0b1220;
       border-radius: 12px;
-      padding: 20px;
+      padding: 14px;
       overflow: auto;
     }
-    canvas {
-      max-width: 100%;
-      height: auto;
-      border-radius: 10px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
-    }
+    canvas { max-width: 100%; height: auto; border-radius: 8px; touch-action: none; background: #fff; }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="panel">
-      <h2>Application Note Editor</h2>
+      <h2>Direct Note Editor</h2>
 
-      <label>Background / Template Image (Optional)</label>
-      <input type="file" id="bgInput" accept="image/*" />
+      <label>Upload Image</label>
+      <input type="file" id="imgInput" accept="image/*" />
 
-      <label>Title</label>
-      <input type="text" id="titleInput" value="Application Review Note" />
+      <div class="btns">
+        <button id="eraseBtn" class="active">1. Wipe Old Text</button>
+        <button id="pickBtn" class="sec">Pick BG Color</button>
+      </div>
 
       <div class="row">
         <div>
-          <label>Date</label>
-          <input type="text" id="dateInput" value="25 Dec 2026" />
+          <label>BG Patch Color</label>
+          <input type="color" id="bgColor" value="#ffffff" />
         </div>
         <div>
-          <label>Time</label>
-          <input type="text" id="timeInput" value="08:15 PM" />
+          <label>Brush Size</label>
+          <input type="number" id="brushSize" value="22" min="4" max="120" />
         </div>
       </div>
 
-      <label>Status</label>
-      <select id="statusInput">
-        <option value="Pending Review">Pending Review</option>
-        <option value="Approved">Approved</option>
-        <option value="Needs Revision">Needs Revision</option>
-        <option value="Completed">Completed</option>
-      </select>
-
-      <label>Notes</label>
-      <textarea id="notesInput">Documents verified. Ready for next step.</textarea>
+      <label>2. Replacement Text (Click image to place)</label>
+      <input type="text" id="replaceText" placeholder="Yahan naya text likhein..." />
 
       <div class="row">
         <div>
-          <label>Font Style</label>
-          <select id="fontInput">
-            <option value="Inter, system-ui, sans-serif">Clean Sans</option>
-            <option value="Georgia, serif">Classic Serif</option>
-            <option value="ui-monospace, monospace">Monospace</option>
-          </select>
+          <label>Font Size</label>
+          <input type="number" id="fontSize" value="22" min="10" max="120" />
         </div>
         <div>
           <label>Text Color</label>
-          <input type="color" id="colorInput" value="#0f172a" />
+          <input type="color" id="textColor" value="#0f172a" />
         </div>
       </div>
 
+      <label>Font</label>
+      <select id="fontFamily">
+        <option value="system-ui, -apple-system, sans-serif">System Sans</option>
+        <option value="Arial, sans-serif">Arial</option>
+        <option value="Georgia, serif">Georgia</option>
+        <option value="ui-monospace, monospace">Monospace</option>
+      </select>
+
       <div class="btns">
+        <button id="undoBtn" class="sec">Undo</button>
         <button id="downloadBtn">Download PNG</button>
-        <button class="secondary" id="saveBtn">Save Preset</button>
       </div>
+
+      <p class="hint">
+        • <b>Wipe Old Text:</b> Purane word par drag karein.<br>
+        • <b>Pick BG Color:</b> Background ke bilkul sath click karein taake color match ho.<br>
+        • <b>Text Place:</b> Text likh kar <b>Shift + Click</b> (ya <b>Double-Click</b>) karein; drag se position set karein.
+      </p>
     </div>
 
-    <div class="panel preview-wrap">
-      <canvas id="canvas" width="720" height="480"></canvas>
+    <div class="panel stage">
+      <canvas id="canvas" width="800" height="520"></canvas>
     </div>
   </div>
 
@@ -146,87 +125,90 @@
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d");
 
-    const fields = {
-      bgInput: document.getElementById("bgInput"),
-      title: document.getElementById("titleInput"),
-      date: document.getElementById("dateInput"),
-      time: document.getElementById("timeInput"),
-      status: document.getElementById("statusInput"),
-      notes: document.getElementById("notesInput"),
-      font: document.getElementById("fontInput"),
-      color: document.getElementById("colorInput")
+    const work = document.createElement("canvas");
+    work.width = canvas.width;
+    work.height = canvas.height;
+    const wctx = work.getContext("2d");
+
+    const ui = {
+      imgInput: document.getElementById("imgInput"),
+      eraseBtn: document.getElementById("eraseBtn"),
+      pickBtn: document.getElementById("pickBtn"),
+      bgColor: document.getElementById("bgColor"),
+      brushSize: document.getElementById("brushSize"),
+      replaceText: document.getElementById("replaceText"),
+      fontSize: document.getElementById("fontSize"),
+      textColor: document.getElementById("textColor"),
+      fontFamily: document.getElementById("fontFamily"),
+      undoBtn: document.getElementById("undoBtn"),
+      downloadBtn: document.getElementById("downloadBtn")
     };
 
-    let bgImage = null;
+    let mode = "erase"; // "erase" | "pick" | "place"
+    let history = [];
+    let isDrawing = false;
+    let activeText = null; // { text, x, y, size, color, font }
+    let draggingText = false;
+    let offset = { x: 0, y: 0 };
 
-    function wrapText(text, x, y, maxWidth, lineHeight) {
-      const paragraphs = text.split("\n");
-      let currentY = y;
-      for (const para of paragraphs) {
-        const words = para.split(" ");
-        let line = "";
-        for (const word of words) {
-          const testLine = line + word + " ";
-          if (ctx.measureText(testLine).width > maxWidth && line !== "") {
-            ctx.fillText(line.trim(), x, currentY);
-            line = word + " ";
-            currentY += lineHeight;
-          } else {
-            line = testLine;
-          }
-        }
-        ctx.fillText(line.trim(), x, currentY);
-        currentY += lineHeight;
-      }
+    function pushHistory() {
+      history.push(wctx.getImageData(0, 0, work.width, work.height));
+      if (history.length > 25) history.shift();
     }
 
     function render() {
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      if (bgImage) {
-        ctx.drawImage(bgImage, 0, 0, w, h);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
-        ctx.fillRect(32, 32, w - 64, h - 64);
-      } else {
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = "#cbd5e1";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(24, 24, w - 48, h - 48);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(work, 0, 0);
+      if (activeText && activeText.text) {
+        ctx.font = `600 ${activeText.size}px ${activeText.font}`;
+        ctx.fillStyle = activeText.color;
+        ctx.fillText(activeText.text, activeText.x, activeText.y);
       }
-
-      const color = fields.color.value;
-      const font = fields.font.value;
-
-      ctx.fillStyle = color;
-      ctx.font = `700 30px ${font}`;
-      ctx.fillText(fields.title.value || "Untitled Note", 56, 86);
-
-      ctx.font = `500 16px ${font}`;
-      ctx.fillStyle = "#475569";
-      ctx.fillText(`Date: ${fields.date.value}   |   Time: ${fields.time.value}   |   Status: ${fields.status.value}`, 56, 124);
-
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.beginPath();
-      ctx.moveTo(56, 146);
-      ctx.lineTo(w - 56, 146);
-      ctx.stroke();
-
-      ctx.fillStyle = color;
-      ctx.font = `400 20px ${font}`;
-      wrapText(fields.notes.value || "", 56, 190, w - 112, 32);
     }
 
-    fields.bgInput.addEventListener("change", (e) => {
+    function commitActiveText() {
+      if (!activeText || !activeText.text) return;
+      pushHistory();
+      wctx.font = `600 ${activeText.size}px ${activeText.font}`;
+      wctx.fillStyle = activeText.color;
+      wctx.fillText(activeText.text, activeText.x, activeText.y);
+      activeText = null;
+      render();
+    }
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (canvas.width / rect.width),
+        y: (e.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function rgbToHex(r, g, b) {
+      return "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
+    }
+
+    function setMode(next) {
+      mode = next;
+      ui.eraseBtn.classList.toggle("active", mode === "erase");
+      ui.pickBtn.classList.toggle("active", mode === "pick");
+    }
+
+    ui.eraseBtn.onclick = () => { commitActiveText(); setMode("erase"); };
+    ui.pickBtn.onclick = () => { commitActiveText(); setMode("pick"); };
+
+    ui.imgInput.addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          bgImage = img;
+          canvas.width = work.width = img.naturalWidth || 800;
+          canvas.height = work.height = img.naturalHeight || 520;
+          wctx.drawImage(img, 0, 0, work.width, work.height);
+          history = [];
+          activeText = null;
           render();
         };
         img.src = reader.result;
@@ -234,44 +216,116 @@
       reader.readAsDataURL(file);
     });
 
-    Object.values(fields).forEach((el) => {
-      el.addEventListener("input", render);
-      el.addEventListener("change", render);
+    canvas.addEventListener("pointerdown", (e) => {
+      const pos = getPos(e);
+
+      if (mode === "pick" || e.altKey) {
+        const px = wctx.getImageData(Math.floor(pos.x), Math.floor(pos.y), 1, 1).data;
+        ui.bgColor.value = rgbToHex(px[0], px[1], px[2]);
+        setMode("erase");
+        return;
+      }
+
+      if (activeText) {
+        ctx.font = `600 ${activeText.size}px ${activeText.font}`;
+        const w = Math.max(40, ctx.measureText(activeText.text).width);
+        if (pos.x >= activeText.x - 6 && pos.x <= activeText.x + w + 6 && pos.y >= activeText.y - activeText.size && pos.y <= activeText.y + 10) {
+          draggingText = true;
+          offset = { x: pos.x - activeText.x, y: pos.y - activeText.y };
+          return;
+        }
+        commitActiveText();
+      }
+
+      if (e.shiftKey && ui.replaceText.value.trim()) {
+        activeText = {
+          text: ui.replaceText.value,
+          x: pos.x,
+          y: pos.y,
+          size: Number(ui.fontSize.value) || 22,
+          color: ui.textColor.value,
+          font: ui.fontFamily.value
+        };
+        render();
+        return;
+      }
+
+      pushHistory();
+      isDrawing = true;
+      wctx.fillStyle = ui.bgColor.value;
+      const r = (Number(ui.brushSize.value) || 22) / 2;
+      wctx.beginPath();
+      wctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
+      wctx.fill();
+      render();
     });
 
-    document.getElementById("downloadBtn").addEventListener("click", () => {
-      const link = document.createElement("a");
-      link.download = "application-note.png";
-      link.href = canvas.toDataURL("image/png");
-      link.click();
+    canvas.addEventListener("pointermove", (e) => {
+      const pos = getPos(e);
+      if (draggingText && activeText) {
+        activeText.x = pos.x - offset.x;
+        activeText.y = pos.y - offset.y;
+        render();
+        return;
+      }
+      if (!isDrawing) return;
+      wctx.fillStyle = ui.bgColor.value;
+      const r = (Number(ui.brushSize.value) || 22) / 2;
+      wctx.beginPath();
+      wctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
+      wctx.fill();
+      render();
     });
 
-    document.getElementById("saveBtn").addEventListener("click", () => {
-      const preset = {
-        title: fields.title.value,
-        date: fields.date.value,
-        time: fields.time.value,
-        status: fields.status.value,
-        notes: fields.notes.value,
-        font: fields.font.value,
-        color: fields.color.value
+    window.addEventListener("pointerup", () => {
+      isDrawing = false;
+      draggingText = false;
+    });
+
+    canvas.addEventListener("dblclick", (e) => {
+      const pos = getPos(e);
+      const val = ui.replaceText.value.trim() || "Updated Note";
+      activeText = {
+        text: val,
+        x: pos.x,
+        y: pos.y,
+        size: Number(ui.fontSize.value) || 22,
+        color: ui.textColor.value,
+        font: ui.fontFamily.value
       };
-      localStorage.setItem("app_note_preset", JSON.stringify(preset));
-      alert("Preset saved in browser!");
+      render();
     });
 
-    const saved = localStorage.getItem("app_note_preset");
-    if (saved) {
-      const p = JSON.parse(saved);
-      fields.title.value = p.title ?? fields.title.value;
-      fields.date.value = p.date ?? fields.date.value;
-      fields.time.value = p.time ?? fields.time.value;
-      fields.status.value = p.status ?? fields.status.value;
-      fields.notes.value = p.notes ?? fields.notes.value;
-      fields.font.value = p.font ?? fields.font.value;
-      fields.color.value = p.color ?? fields.color.value;
-    }
+    ui.replaceText.addEventListener("input", () => {
+      if (activeText) {
+        activeText.text = ui.replaceText.value;
+        render();
+      }
+    });
 
+    ui.undoBtn.onclick = () => {
+      if (activeText) {
+        activeText = null;
+        render();
+        return;
+      }
+      const prev = history.pop();
+      if (prev) {
+        wctx.putImageData(prev, 0, 0);
+        render();
+      }
+    };
+
+    ui.downloadBtn.onclick = () => {
+      commitActiveText();
+      const a = document.createElement("a");
+      a.download = "note-edited.png";
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    };
+
+    wctx.fillStyle = "#ffffff";
+    wctx.fillRect(0, 0, work.width, work.height);
     render();
   </script>
 </body>
