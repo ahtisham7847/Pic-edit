@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Application Notes Editor</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 850px) {
+      .app { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    h2 { margin: 0 0 14px; font-size: 18px; }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 10px 0 4px;
+    }
+    input, textarea, select, button {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      font-size: 14px;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      color: #06202e;
+      font-weight: 700;
+      border: none;
+    }
+    button.secondary {
+      background: #334155;
+      color: var(--text);
+    }
+    .preview-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: #0b1220;
+      border-radius: 12px;
+      padding: 20px;
+      overflow: auto;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="panel">
+      <h2>Application Note Editor</h2>
+
+      <label>Background / Template Image (Optional)</label>
+      <input type="file" id="bgInput" accept="image/*" />
+
+      <label>Title</label>
+      <input type="text" id="titleInput" value="Application Review Note" />
+
+      <div class="row">
+        <div>
+          <label>Date</label>
+          <input type="text" id="dateInput" value="25 Dec 2026" />
+        </div>
+        <div>
+          <label>Time</label>
+          <input type="text" id="timeInput" value="08:15 PM" />
+        </div>
+      </div>
+
+      <label>Status</label>
+      <select id="statusInput">
+        <option value="Pending Review">Pending Review</option>
+        <option value="Approved">Approved</option>
+        <option value="Needs Revision">Needs Revision</option>
+        <option value="Completed">Completed</option>
+      </select>
+
+      <label>Notes</label>
+      <textarea id="notesInput">Documents verified. Ready for next step.</textarea>
+
+      <div class="row">
+        <div>
+          <label>Font Style</label>
+          <select id="fontInput">
+            <option value="Inter, system-ui, sans-serif">Clean Sans</option>
+            <option value="Georgia, serif">Classic Serif</option>
+            <option value="ui-monospace, monospace">Monospace</option>
+          </select>
+        </div>
+        <div>
+          <label>Text Color</label>
+          <input type="color" id="colorInput" value="#0f172a" />
+        </div>
+      </div>
+
+      <div class="btns">
+        <button id="downloadBtn">Download PNG</button>
+        <button class="secondary" id="saveBtn">Save Preset</button>
+      </div>
+    </div>
+
+    <div class="panel preview-wrap">
+      <canvas id="canvas" width="720" height="480"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const fields = {
+      bgInput: document.getElementById("bgInput"),
+      title: document.getElementById("titleInput"),
+      date: document.getElementById("dateInput"),
+      time: document.getElementById("timeInput"),
+      status: document.getElementById("statusInput"),
+      notes: document.getElementById("notesInput"),
+      font: document.getElementById("fontInput"),
+      color: document.getElementById("colorInput")
+    };
+
+    let bgImage = null;
+
+    function wrapText(text, x, y, maxWidth, lineHeight) {
+      const paragraphs = text.split("\n");
+      let currentY = y;
+      for (const para of paragraphs) {
+        const words = para.split(" ");
+        let line = "";
+        for (const word of words) {
+          const testLine = line + word + " ";
+          if (ctx.measureText(testLine).width > maxWidth && line !== "") {
+            ctx.fillText(line.trim(), x, currentY);
+            line = word + " ";
+            currentY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        ctx.fillText(line.trim(), x, currentY);
+        currentY += lineHeight;
+      }
+    }
+
+    function render() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (bgImage) {
+        ctx.drawImage(bgImage, 0, 0, w, h);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+        ctx.fillRect(32, 32, w - 64, h - 64);
+      } else {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(24, 24, w - 48, h - 48);
+      }
+
+      const color = fields.color.value;
+      const font = fields.font.value;
+
+      ctx.fillStyle = color;
+      ctx.font = `700 30px ${font}`;
+      ctx.fillText(fields.title.value || "Untitled Note", 56, 86);
+
+      ctx.font = `500 16px ${font}`;
+      ctx.fillStyle = "#475569";
+      ctx.fillText(`Date: ${fields.date.value}   |   Time: ${fields.time.value}   |   Status: ${fields.status.value}`, 56, 124);
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.moveTo(56, 146);
+      ctx.lineTo(w - 56, 146);
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.font = `400 20px ${font}`;
+      wrapText(fields.notes.value || "", 56, 190, w - 112, 32);
+    }
+
+    fields.bgInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          bgImage = img;
+          render();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    Object.values(fields).forEach((el) => {
+      el.addEventListener("input", render);
+      el.addEventListener("change", render);
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = "application-note.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      const preset = {
+        title: fields.title.value,
+        date: fields.date.value,
+        time: fields.time.value,
+        status: fields.status.value,
+        notes: fields.notes.value,
+        font: fields.font.value,
+        color: fields.color.value
+      };
+      localStorage.setItem("app_note_preset", JSON.stringify(preset));
+      alert("Preset saved in browser!");
+    });
+
+    const saved = localStorage.getItem("app_note_preset");
+    if (saved) {
+      const p = JSON.parse(saved);
+      fields.title.value = p.title ?? fields.title.value;
+      fields.date.value = p.date ?? fields.date.value;
+      fields.time.value = p.time ?? fields.time.value;
+      fields.status.value = p.status ?? fields.status.value;
+      fields.notes.value = p.notes ?? fields.notes.value;
+      fields.font.value = p.font ?? fields.font.value;
+      fields.color.value = p.color ?? fields.color.value;
+    }
+
+    render();
+  </script>
+</body>
+</html>
